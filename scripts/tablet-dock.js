@@ -241,7 +241,8 @@ export class TabletDock {
       this._handleAction(btn.dataset.dockAction);
     });
 
-    // Drag handle to move dock
+    // Drag handle to move dock (double-tap snaps back to default bottom-center on touch & mouse)
+    let lastGripTapTime = 0;
     const grip = root.querySelector("[data-fts-grip]");
     grip?.addEventListener("pointerdown", (e) => {
       e.preventDefault();
@@ -249,25 +250,49 @@ export class TabletDock {
       const rect = root.getBoundingClientRect();
       this._dragState = {
         pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
         offsetX: e.clientX - rect.left,
-        offsetY: e.clientY - rect.top
+        offsetY: e.clientY - rect.top,
+        moved: false
       };
-      root.classList.add("is-custom-pos");
-      root.style.left = `${Math.round(rect.left)}px`;
-      root.style.top = `${Math.round(rect.top)}px`;
-      root.style.bottom = "auto";
-      root.style.transform = "none";
     });
     grip?.addEventListener("pointermove", (e) => {
       if (!this._dragState || e.pointerId !== this._dragState.pointerId) return;
       e.preventDefault();
+      if (!this._dragState.moved && Math.hypot(e.clientX - this._dragState.startX, e.clientY - this._dragState.startY) > 6) {
+        this._dragState.moved = true;
+        const rect = root.getBoundingClientRect();
+        root.classList.add("is-custom-pos");
+        root.style.left = `${Math.round(rect.left)}px`;
+        root.style.top = `${Math.round(rect.top)}px`;
+        root.style.bottom = "auto";
+        root.style.transform = "none";
+      }
+      if (!this._dragState.moved) return;
       root.style.left = `${Math.round(e.clientX - this._dragState.offsetX)}px`;
       root.style.top = `${Math.round(e.clientY - this._dragState.offsetY)}px`;
       this._clampToViewport();
     });
     const finishDrag = (e) => {
       if (!this._dragState || e.pointerId !== this._dragState.pointerId) return;
+      const drag = this._dragState;
       this._dragState = null;
+      if (!drag.moved) {
+        const now = performance.now();
+        if ((now - lastGripTapTime) < 380) {
+          lastGripTapTime = 0;
+          setSetting(SETTINGS.DOCK_POSITION, null);
+          root.classList.remove("is-custom-pos");
+          root.style.left = "";
+          root.style.top = "";
+          root.style.bottom = "";
+          root.style.transform = "";
+        } else {
+          lastGripTapTime = now;
+        }
+        return;
+      }
       const rect = root.getBoundingClientRect();
       setSetting(SETTINGS.DOCK_POSITION, {
         left: Math.round(rect.left),
@@ -276,16 +301,6 @@ export class TabletDock {
     };
     grip?.addEventListener("pointerup", finishDrag);
     grip?.addEventListener("pointercancel", finishDrag);
-
-    // Double-tap grip to snap dock back to default bottom-center
-    grip?.addEventListener("dblclick", () => {
-      setSetting(SETTINGS.DOCK_POSITION, null);
-      root.classList.remove("is-custom-pos");
-      root.style.left = "";
-      root.style.top = "";
-      root.style.bottom = "";
-      root.style.transform = "";
-    });
   }
 
   _restorePosition() {

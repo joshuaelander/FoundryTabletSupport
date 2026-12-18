@@ -68,8 +68,8 @@ body.fts-one-finger-pan #board {
   cursor: grab !important;
 }
 
-/* Clamp floating windows cleanly inside tablet viewport */
-body.fts-tablet-active.fts-clamp-windows .application:not(#sidebar):not(#controls):not(#navigation):not(#hotbar):not(#players):not(#notifications),
+/* Clamp floating framed windows cleanly inside tablet viewport (without clipping HUDs or #pause) */
+body.fts-tablet-active.fts-clamp-windows .application:has(> .window-header),
 body.fts-tablet-active.fts-clamp-windows .app.window-app {
   max-width: calc(100vw - 16px) !important;
   max-height: calc(100dvh - 16px) !important;

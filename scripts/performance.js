@@ -112,7 +112,6 @@ export class TabletPerformanceManager {
     const current = getSetting(SETTINGS.PERFORMANCE_BOOST, "balanced");
     const next = order[(order.indexOf(current) + 1) % order.length];
     await setSetting(SETTINGS.PERFORMANCE_BOOST, next);
-    await this.applyCurrentMode();
 
     const labelKey = next === "aggressive"
       ? "TABLET_SUPPORT.Settings.PerformanceBoost.Aggressive"
@@ -292,6 +291,23 @@ export class TabletPerformanceManager {
       : {};
     let backupDirty = false;
 
+    // Restore any backed-up keys no longer targeted by the current mode
+    // (e.g. stepping down from Aggressive -> Balanced restores lightAnimation / visionAnimation)
+    for (const [key, origVal] of Object.entries(backup)) {
+      if (key in desired) continue;
+      const reg = settingsMap.get(`core.${key}`);
+      if (!reg || reg.scope !== "client") continue;
+      try {
+        if (game.settings.get("core", key) !== origVal) {
+          await game.settings.set("core", key, origVal);
+        }
+        delete backup[key];
+        backupDirty = true;
+      } catch (err) {
+        console.warn(`${MODULE_ID} | Could not restore core.${key} when switching perf tier:`, err);
+      }
+    }
+
     for (const [key, rawValue] of Object.entries(desired)) {
       const fullKey = `core.${key}`;
       const reg = settingsMap.get(fullKey);
@@ -307,12 +323,13 @@ export class TabletPerformanceManager {
           backupDirty = true;
         }
 
-        // Only write if value actually differs (and for maxFPS, don't raise an even lower user cap)
-        if (key === "maxFPS" && typeof currentVal === "number" && currentVal > 0 && currentVal <= check.value) {
-          continue;
+        // For maxFPS, compare against the user's backed-up original cap (not our own previous tier)
+        let targetVal = check.value;
+        if (key === "maxFPS" && typeof backup.maxFPS === "number" && backup.maxFPS > 0) {
+          targetVal = Math.min(backup.maxFPS, check.value);
         }
-        if (currentVal !== check.value) {
-          await game.settings.set("core", key, check.value);
+        if (currentVal !== targetVal) {
+          await game.settings.set("core", key, targetVal);
         }
       } catch (err) {
         console.warn(`${MODULE_ID} | Skipping core.${key} performance override:`, err);

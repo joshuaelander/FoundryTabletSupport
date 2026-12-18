@@ -2,7 +2,7 @@
   "id": "foundry-tablet-support",
   "title": "Foundry Tablet Support",
   "description": "Makes Foundry VTT v14 comfortable on tablets with a bottom-right virtual trackpad, direct touch gestures, zoom & fit-to-frame controls, fullscreen/declutter mode, sticky modifiers, window clamping, and a PC select/target menu. System-agnostic with built-in Pathfinder 2e enhancements.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "compatibility": {
     "minimum": "14",
     "verified": "14"

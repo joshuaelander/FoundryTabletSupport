@@ -109,6 +109,7 @@ export class CanvasTouchGestures {
       cancelAnimationFrame(this._pendingPanFrame);
       this._pendingPanFrame = null;
     }
+    this._pendingPanTarget = null;
     this._ringEl?.remove();
     this._ringEl = null;
     document.body.classList.remove("fts-one-finger-pan");
@@ -293,11 +294,16 @@ export class CanvasTouchGestures {
     const midY = (p1.y + p2.y) / 2;
     const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
 
-    const rect = this._boardEl.getBoundingClientRect();
-    const worldAnchor = canvas.stage.worldTransform.applyInverse({
-      x: midX - rect.left,
-      y: midY - rect.top
-    });
+    let worldAnchor;
+    if (typeof canvas.canvasCoordinatesFromClient === "function") {
+      worldAnchor = canvas.canvasCoordinatesFromClient({ x: midX, y: midY });
+    } else {
+      const rect = this._boardEl.getBoundingClientRect();
+      worldAnchor = canvas.stage.worldTransform.applyInverse({
+        x: midX - rect.left,
+        y: midY - rect.top
+      });
+    }
 
     this._pinchActive = true;
     this._pinchInitDist = dist;

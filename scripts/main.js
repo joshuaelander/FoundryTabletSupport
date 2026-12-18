@@ -162,7 +162,7 @@ class TabletSupportController {
   async setInputMode(mode) {
     if (!["both", "trackpad", "gestures", "off"].includes(mode)) return;
     await setSetting(SETTINGS.INPUT_MODE, mode);
-    this.refresh();
+    await this.refresh();
   }
 
   /**
@@ -177,6 +177,7 @@ class TabletSupportController {
 
   onCanvasReady() {
     if (!this.active) return;
+    this.hotkeys.setPingMode(false);
     this.gestures.reattachToBoard();
     this.performance.onCanvasReady();
     this.dock.syncUI();
@@ -271,7 +272,11 @@ Hooks.on("getSceneControlButtons", (controls) => {
 });
 
 Hooks.once("init", () => {
-  registerSettings(() => {
+  registerSettings((key) => {
+    if (key === SETTINGS.TRACKPAD_POSITION) {
+      setSetting(SETTINGS.TRACKPAD_CUSTOM_POS, null).then(() => controller?.refresh());
+      return;
+    }
     controller?.refresh();
   });
 });

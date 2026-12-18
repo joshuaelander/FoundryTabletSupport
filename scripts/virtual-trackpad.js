@@ -271,7 +271,8 @@ export class VirtualTrackpad {
       this.close();
     });
 
-    // Header drag to reposition the trackpad
+    // Header drag to reposition the trackpad (double-tap resets to default corner, works on touch & mouse)
+    let lastHeaderTapTime = 0;
     header.addEventListener("pointerdown", (e) => {
       if (e.target.closest("button")) return;
       e.preventDefault();
@@ -279,13 +280,20 @@ export class VirtualTrackpad {
       const rect = widget.getBoundingClientRect();
       this._widgetDrag = {
         pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
         offsetX: e.clientX - rect.left,
-        offsetY: e.clientY - rect.top
+        offsetY: e.clientY - rect.top,
+        moved: false
       };
     });
     header.addEventListener("pointermove", (e) => {
       if (!this._widgetDrag || e.pointerId !== this._widgetDrag.pointerId) return;
       e.preventDefault();
+      if (Math.hypot(e.clientX - this._widgetDrag.startX, e.clientY - this._widgetDrag.startY) > 6) {
+        this._widgetDrag.moved = true;
+      }
+      if (!this._widgetDrag.moved) return;
       const left = e.clientX - this._widgetDrag.offsetX;
       const top = e.clientY - this._widgetDrag.offsetY;
       widget.style.left = `${left}px`;
@@ -296,7 +304,18 @@ export class VirtualTrackpad {
     });
     const finishHeaderDrag = (e) => {
       if (!this._widgetDrag || e.pointerId !== this._widgetDrag.pointerId) return;
+      const drag = this._widgetDrag;
       this._widgetDrag = null;
+      if (!drag.moved) {
+        const now = performance.now();
+        if ((now - lastHeaderTapTime) < 380) {
+          lastHeaderTapTime = 0;
+          setSetting(SETTINGS.TRACKPAD_CUSTOM_POS, null).then(() => this.applySettings());
+        } else {
+          lastHeaderTapTime = now;
+        }
+        return;
+      }
       const rect = widget.getBoundingClientRect();
       setSetting(SETTINGS.TRACKPAD_CUSTOM_POS, {
         left: Math.round(rect.left),
@@ -305,12 +324,6 @@ export class VirtualTrackpad {
     };
     header.addEventListener("pointerup", finishHeaderDrag);
     header.addEventListener("pointercancel", finishHeaderDrag);
-
-    // Double-tap header title to reset to default corner
-    header.addEventListener("dblclick", (e) => {
-      if (e.target.closest("button")) return;
-      setSetting(SETTINGS.TRACKPAD_CUSTOM_POS, null).then(() => this.applySettings());
-    });
 
     // Dedicated mouse buttons
     const leftBtn = widget.querySelector("[data-tp-btn='left']");
