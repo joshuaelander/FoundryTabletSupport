@@ -132,9 +132,11 @@ body.fts-perf-boost #chat-log .chat-message {
   box-shadow: none !important;
 }
 
-body.fts-perf-aggressive *:not(.fts-longpress-ring):not(.fts-cursor-ripple) {
-  transition-duration: 0.01ms !important;
-  animation-duration: 0.01ms !important;
+body.fts-perf-aggressive *:not(.fts-longpress-ring):not(.fts-cursor-ripple),
+body.fts-perf-aggressive *:not(.fts-longpress-ring):not(.fts-cursor-ripple)::before,
+body.fts-perf-aggressive *:not(.fts-longpress-ring):not(.fts-cursor-ripple)::after {
+  transition: none !important;
+  animation: none !important;
 }
 
 body.fts-perf-aggressive .fts-cursor-svg {

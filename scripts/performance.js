@@ -166,6 +166,7 @@ export class TabletPerformanceManager {
         try {
           renderer.resolution = desiredRes;
           canvas.app?.resize?.();
+          canvas.app?.render?.();
         } catch (err) {
           console.warn(`${MODULE_ID} | Could not adjust PIXI renderer resolution:`, err);
         }
@@ -209,6 +210,7 @@ export class TabletPerformanceManager {
       try {
         canvas.app.renderer.resolution = this._origRendererResolution;
         canvas.app?.resize?.();
+        canvas.app?.render?.();
       } catch {
         // Ignore resize error during teardown
       }
