@@ -35,4 +35,4 @@ See [WIKI.md](WIKI.md) for usage guides, tips, settings, and macro snippets.
 - **System:** System-agnostic (with built-in Pathfinder 2e support)
 - **Author:** Aeneas (Joshua Elander)
 - **Patreon:** https://patreon.com/AeneasPF2e
-- **Ko-fi:** https://ko-fi.com/aeneas_
+- **Ko-fi:** "https://ko-fi.com/aeneas_"
