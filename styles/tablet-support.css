@@ -1,0 +1,1084 @@
+/* ==========================================================================
+   Foundry Tablet Support — v14 Theme & Touch UI Stylesheet
+   Dark-slate + PF2e burgundy/gold accent aesthetic, system-agnostic friendly
+   ========================================================================== */
+
+:root {
+  --fts-bg-deep: rgba(17, 20, 28, 0.94);
+  --fts-bg-panel: rgba(26, 30, 43, 0.95);
+  --fts-bg-surface: #222738;
+  --fts-bg-surface-hover: #2d344b;
+  --fts-border: #3b4259;
+  --fts-border-gold: #d4af37;
+  --fts-primary: #8f1d24;
+  --fts-primary-dark: #5e0000;
+  --fts-gold: #d4af37;
+  --fts-amber: #f0b543;
+  --fts-text: #f0f3fa;
+  --fts-text-muted: #9aa2bc;
+  --fts-success: #2ea043;
+  --fts-danger: #d9434e;
+  --fts-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  --fts-radius: 10px;
+}
+
+/* Prevent accidental text selection & browser pull-to-refresh on our widgets */
+.fts-ui,
+.fts-ui * {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fts-ui {
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-sans, "Signika", system-ui, sans-serif);
+  color: var(--fts-text);
+}
+
+/* ==========================================================================
+   1. Global Body Modes: Declutter / Ping / 1-Finger Pan / Touch Boost / Clamp
+   ========================================================================== */
+
+body.fts-declutter-mode #navigation,
+body.fts-declutter-mode #ui-top,
+body.fts-declutter-mode #hotbar,
+body.fts-declutter-mode #players {
+  display: none !important;
+}
+
+body.fts-declutter-mode #controls,
+body.fts-declutter-mode #ui-left {
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+}
+
+body.fts-declutter-mode #controls:hover,
+body.fts-declutter-mode #ui-left:hover {
+  opacity: 1;
+}
+
+body.fts-ping-mode #board {
+  cursor: crosshair !important;
+  outline: 3px solid var(--fts-gold);
+  outline-offset: -3px;
+}
+
+body.fts-one-finger-pan #board {
+  cursor: grab !important;
+}
+
+/* Clamp floating windows cleanly inside tablet viewport */
+body.fts-tablet-active.fts-clamp-windows .application:not(#sidebar):not(#controls):not(#navigation):not(#hotbar):not(#players):not(#notifications),
+body.fts-tablet-active.fts-clamp-windows .app.window-app {
+  max-width: calc(100vw - 16px) !important;
+  max-height: calc(100dvh - 16px) !important;
+}
+
+/* Enlarge key Foundry UI tap targets while Tablet Mode is active */
+body.fts-tablet-active.fts-touch-boost .application .window-header .header-control,
+body.fts-tablet-active.fts-touch-boost .window-app .window-header a {
+  min-width: 34px;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.fts-tablet-active.fts-touch-boost #controls .control,
+body.fts-tablet-active.fts-touch-boost #controls menu li button {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+body.fts-tablet-active.fts-touch-boost #token-hud .control-icon {
+  width: 44px;
+  height: 44px;
+}
+
+/* ==========================================================================
+   1b. Low-End Tablet Performance Boost CSS Optimizations
+   Strips expensive GPU backdrop-filter blurs, heavy box-shadows, and
+   (in Aggressive mode) decorative UI transitions over the WebGL canvas.
+   ========================================================================== */
+
+body.fts-perf-boost .fts-dock-bar,
+body.fts-perf-boost .fts-dock-drawer,
+body.fts-perf-boost .fts-virtual-trackpad,
+body.fts-perf-boost .application,
+body.fts-perf-boost .window-app,
+body.fts-perf-boost #sidebar,
+body.fts-perf-boost #sidebar-tabs,
+body.fts-perf-boost #navigation,
+body.fts-perf-boost #controls,
+body.fts-perf-boost #hotbar,
+body.fts-perf-boost #players,
+body.fts-perf-boost #notifications .notification,
+body.fts-perf-boost #chat-log .chat-message {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.fts-perf-boost .fts-dock-bar,
+body.fts-perf-boost .fts-dock-drawer,
+body.fts-perf-boost .fts-virtual-trackpad {
+  background: #11141c;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+body.fts-perf-boost .application,
+body.fts-perf-boost .window-app,
+body.fts-perf-boost #chat-log .chat-message {
+  box-shadow: none !important;
+}
+
+body.fts-perf-aggressive *:not(.fts-longpress-ring):not(.fts-cursor-ripple) {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+body.fts-perf-aggressive .fts-cursor-svg {
+  filter: none;
+}
+
+/* ==========================================================================
+   2. Adaptive Floating Tablet Dock
+   ========================================================================== */
+
+.fts-tablet-dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom, 10px));
+  transform: translateX(-50%);
+  z-index: 9500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 16px);
+  pointer-events: none;
+}
+
+.fts-tablet-dock.is-custom-pos {
+  align-items: flex-start;
+}
+
+.fts-dock-bar,
+.fts-dock-drawer {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  background: var(--fts-bg-deep);
+  border: 1px solid var(--fts-border);
+  border-radius: 14px;
+  box-shadow: var(--fts-shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.fts-dock-bar::-webkit-scrollbar,
+.fts-dock-drawer::-webkit-scrollbar {
+  display: none;
+}
+
+.fts-dock-drawer {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 6px 8px;
+  border-color: rgba(212, 175, 55, 0.45);
+}
+
+.fts-tablet-dock.is-drawer-open .fts-dock-drawer {
+  display: flex;
+}
+
+.fts-drawer-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.fts-drawer-sep {
+  width: 1px;
+  height: 26px;
+  background: var(--fts-border);
+  margin: 0 2px;
+}
+
+.fts-dock-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 40px;
+  color: var(--fts-text-muted);
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.fts-dock-grip:active {
+  cursor: grabbing;
+  color: var(--fts-gold);
+}
+
+.fts-dock-zoom-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 9px;
+}
+
+.fts-dock-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  background: var(--fts-bg-surface);
+  color: var(--fts-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+.fts-dock-btn:hover {
+  background: var(--fts-bg-surface-hover);
+  border-color: rgba(212, 175, 55, 0.45);
+}
+
+.fts-dock-btn:active {
+  transform: scale(0.95);
+}
+
+.fts-dock-btn[hidden] {
+  display: none !important;
+}
+
+.fts-dock-btn.is-active {
+  background: linear-gradient(180deg, var(--fts-primary), var(--fts-primary-dark));
+  border-color: var(--fts-gold);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
+}
+
+.fts-dock-btn.is-warn {
+  background: rgba(217, 67, 78, 0.25);
+  border-color: var(--fts-danger);
+  color: #ffadb4;
+}
+
+.fts-dock-btn.is-turn-highlight {
+  background: linear-gradient(180deg, #2d7a42, #1f552e);
+  border-color: #6ee787;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(46, 160, 67, 0.45);
+}
+
+.fts-dock-btn.is-perf-max {
+  background: linear-gradient(180deg, #1b6b7a, #124854);
+  border-color: #5eead4;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(94, 234, 212, 0.35);
+}
+
+/* Sticky Modifier 3-State Styling */
+.fts-mod-btn {
+  min-width: 54px;
+  padding: 0 10px;
+}
+
+.fts-mod-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fts-mod-btn.is-armed {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: var(--fts-amber);
+  color: var(--fts-amber);
+}
+
+.fts-mod-btn.is-armed .fts-mod-dot {
+  background: var(--fts-amber);
+  box-shadow: 0 0 8px var(--fts-amber);
+}
+
+.fts-mod-btn.is-locked {
+  background: linear-gradient(180deg, var(--fts-primary), var(--fts-primary-dark));
+  border-color: var(--fts-gold);
+  color: #ffffff;
+}
+
+.fts-mod-btn.is-locked .fts-mod-dot {
+  background: var(--fts-gold);
+  box-shadow: 0 0 8px var(--fts-gold);
+}
+
+/* Badges on Dock Buttons */
+.fts-dock-badge {
+  display: none;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--fts-gold);
+  color: #11141c;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.fts-dock-badge.is-visible {
+  display: inline-block;
+}
+
+.fts-active-indicator {
+  display: none;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fts-amber);
+  box-shadow: 0 0 6px var(--fts-amber);
+}
+
+.fts-active-indicator.is-visible {
+  display: block;
+}
+
+/* Collapsed Floating Pill State */
+.fts-dock-pill-expand {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--fts-gold);
+  background: linear-gradient(180deg, var(--fts-primary), var(--fts-primary-dark));
+  color: #ffffff;
+  font-size: 19px;
+  cursor: pointer;
+  box-shadow: var(--fts-shadow);
+}
+
+.fts-tablet-dock.is-collapsed .fts-dock-bar {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.fts-tablet-dock.is-collapsed .fts-dock-bar > *:not(.fts-dock-pill-expand) {
+  display: none !important;
+}
+
+.fts-tablet-dock.is-collapsed .fts-dock-pill-expand {
+  display: inline-flex;
+}
+
+/* Compact button labels on narrow screens */
+@media (max-width: 900px) {
+  .fts-dock-btn .fts-btn-text {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   3. Bottom-Corner Virtual Trackpad & Software Cursor
+   ========================================================================== */
+
+.fts-virtual-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100000;
+  pointer-events: none;
+  display: none;
+  will-change: transform;
+}
+
+.fts-virtual-cursor.is-visible {
+  display: block;
+}
+
+.fts-cursor-svg {
+  display: block;
+  margin-left: -3px;
+  margin-top: -2px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+}
+
+.fts-cursor-outline {
+  fill: #11141c;
+}
+
+.fts-cursor-fill {
+  fill: #ffffff;
+}
+
+.fts-virtual-cursor.is-dragging .fts-cursor-fill {
+  fill: var(--fts-amber);
+}
+
+.fts-cursor-drag-badge {
+  display: none;
+  position: absolute;
+  left: 20px;
+  top: 16px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--fts-primary);
+  border: 1px solid var(--fts-gold);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.fts-virtual-cursor.is-dragging .fts-cursor-drag-badge {
+  display: block;
+}
+
+.fts-cursor-mods {
+  position: absolute;
+  left: 22px;
+  top: -4px;
+  display: flex;
+  gap: 2px;
+}
+
+.fts-cursor-mods span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--fts-gold);
+  color: #11141c;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.fts-cursor-ripple {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fts-cursor-ripple.is-active {
+  animation: fts-cursor-ripple-anim 0.3s ease-out forwards;
+}
+
+.fts-cursor-ripple.is-left {
+  border: 2px solid var(--fts-gold);
+}
+
+.fts-cursor-ripple.is-right {
+  border: 2px solid var(--fts-danger);
+}
+
+@keyframes fts-cursor-ripple-anim {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* Trackpad Widget Container */
+.fts-virtual-trackpad {
+  position: fixed;
+  right: 14px;
+  bottom: 72px;
+  z-index: 9600;
+  display: none;
+  flex-direction: column;
+  width: 248px;
+  background: var(--fts-bg-deep);
+  border: 1px solid var(--fts-border);
+  border-radius: 14px;
+  box-shadow: var(--fts-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.fts-virtual-trackpad.is-open {
+  display: flex;
+}
+
+.fts-virtual-trackpad[data-corner="bottom-left"] {
+  right: auto;
+  left: 14px;
+}
+
+.fts-virtual-trackpad[data-size="compact"] {
+  width: 210px;
+}
+
+.fts-virtual-trackpad[data-size="large"] {
+  width: 296px;
+}
+
+.fts-tp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--fts-border);
+  cursor: grab;
+  touch-action: none;
+}
+
+.fts-tp-grip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fts-gold);
+  letter-spacing: 0.03em;
+}
+
+.fts-tp-header-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.fts-tp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fts-text-muted);
+  cursor: pointer;
+}
+
+.fts-tp-icon-btn:hover {
+  background: var(--fts-bg-surface);
+  color: var(--fts-text);
+}
+
+.fts-tp-surface {
+  position: relative;
+  height: 152px;
+  margin: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.06), transparent 72%),
+    linear-gradient(180deg, rgba(24, 29, 44, 0.92), rgba(16, 19, 30, 0.96));
+  touch-action: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 8px;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.fts-virtual-trackpad[data-size="compact"] .fts-tp-surface {
+  height: 122px;
+}
+
+.fts-virtual-trackpad[data-size="large"] .fts-tp-surface {
+  height: 192px;
+}
+
+.fts-tp-surface.is-touching {
+  border-color: var(--fts-gold);
+  box-shadow: inset 0 0 18px rgba(212, 175, 55, 0.14);
+}
+
+.fts-tp-hint {
+  font-size: 10px;
+  color: var(--fts-text-muted);
+  text-align: center;
+  opacity: 0.72;
+  pointer-events: none;
+  line-height: 1.3;
+}
+
+.fts-tp-buttons {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 0.75fr 1.15fr;
+  gap: 5px;
+  padding: 0 8px 8px 8px;
+}
+
+.fts-tp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid var(--fts-border);
+  background: var(--fts-bg-surface);
+  color: var(--fts-text);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.fts-tp-btn.is-pressed {
+  background: var(--fts-bg-surface-hover);
+  border-color: var(--fts-gold);
+  transform: scale(0.96);
+}
+
+.fts-tp-btn.is-active {
+  background: linear-gradient(180deg, var(--fts-primary), var(--fts-primary-dark));
+  border-color: var(--fts-gold);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
+}
+
+/* ==========================================================================
+   4. Long-Press Right-Click Radial Indicator (Direct Touch Gestures)
+   ========================================================================== */
+
+.fts-longpress-ring {
+  position: fixed;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  margin-top: -29px;
+  border-radius: 50%;
+  border: 3px solid var(--fts-gold);
+  background: rgba(212, 175, 55, 0.14);
+  z-index: 99990;
+  pointer-events: none;
+  display: none;
+  transform: scale(0.35);
+  opacity: 0;
+}
+
+.fts-longpress-ring.is-active {
+  display: block;
+  animation: fts-longpress-grow var(--fts-lp-duration, 450ms) ease-out forwards;
+}
+
+@keyframes fts-longpress-grow {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.25;
+  }
+  75% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   5. PCs & Targeting ApplicationV2 Drawer
+   ========================================================================== */
+
+.fts-party-menu-window {
+  background: #11141c;
+  color: var(--fts-text);
+  border: 1px solid var(--fts-border);
+}
+
+.fts-party-menu-window .window-content {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #11141c;
+}
+
+.fts-party-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: hidden;
+}
+
+.fts-party-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fts-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--fts-bg-surface);
+  border: 1px solid var(--fts-border);
+}
+
+.fts-summary-pill.is-selected i {
+  color: var(--fts-gold);
+}
+
+.fts-summary-pill.is-targeted i {
+  color: var(--fts-danger);
+}
+
+.fts-summary-toggles {
+  display: inline-flex;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.fts-toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--fts-border);
+  background: var(--fts-bg-surface);
+  color: var(--fts-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fts-toggle-chip.is-active {
+  background: rgba(212, 175, 55, 0.18);
+  border-color: var(--fts-gold);
+  color: var(--fts-gold);
+}
+
+.fts-bulk-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fts-bulk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--fts-border);
+  background: var(--fts-bg-surface);
+  color: var(--fts-text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fts-bulk-btn.is-primary {
+  background: linear-gradient(180deg, var(--fts-primary), var(--fts-primary-dark));
+  border-color: var(--fts-gold);
+  color: #ffffff;
+}
+
+.fts-bulk-btn.is-target {
+  background: rgba(212, 175, 55, 0.14);
+  border-color: rgba(212, 175, 55, 0.55);
+  color: var(--fts-amber);
+}
+
+.fts-bulk-btn.is-hostile {
+  background: rgba(217, 67, 78, 0.15);
+  border-color: rgba(217, 67, 78, 0.55);
+  color: #ff9ba3;
+}
+
+.fts-party-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.fts-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--fts-border);
+  background: #1a1e2b;
+  color: var(--fts-text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fts-tab-btn.is-active {
+  background: var(--fts-bg-surface);
+  border-color: var(--fts-gold);
+  color: var(--fts-text);
+}
+
+.fts-tab-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+}
+
+.fts-token-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+}
+
+.fts-token-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #1a1e2b;
+  border: 1px solid var(--fts-border);
+  width: 100%;
+}
+
+.fts-token-card.is-controlled {
+  border-color: var(--fts-gold);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.3);
+}
+
+.fts-token-card.is-targeted {
+  background: linear-gradient(135deg, rgba(143, 29, 36, 0.24), #1a1e2b 65%);
+}
+
+.fts-token-card.is-hidden {
+  opacity: 0.72;
+}
+
+.fts-token-row-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fts-token-avatar-wrap {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  overflow: visible;
+  flex-shrink: 0;
+  border: 2px solid var(--fts-border);
+}
+
+.fts-token-avatar-wrap.disposition-friendly {
+  border-color: #3fb950;
+}
+
+.fts-token-avatar-wrap.disposition-hostile {
+  border-color: var(--fts-danger);
+}
+
+.fts-token-avatar-wrap.disposition-neutral {
+  border-color: var(--fts-amber);
+}
+
+.fts-token-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+
+.fts-avatar-badge.is-target {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--fts-danger);
+  color: #ffffff;
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #11141c;
+}
+
+.fts-token-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fts-token-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fts-token-name {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fts-tag {
+  font-size: 11px;
+  color: var(--fts-text-muted);
+  flex-shrink: 0;
+}
+
+.fts-tag.is-combat {
+  color: var(--fts-amber);
+}
+
+.fts-hp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fts-hp-bar {
+  flex: 1 1 auto;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.fts-hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b8333a, #3fb950);
+  border-radius: 999px;
+}
+
+.fts-hp-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fts-text-muted);
+  white-space: nowrap;
+}
+
+.fts-token-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fts-token-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--fts-border);
+  background: var(--fts-bg-surface);
+  color: var(--fts-text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fts-token-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.fts-token-btn.fts-token-btn-icon {
+  flex: 0 0 38px;
+  padding: 0;
+}
+
+.fts-token-btn.is-active-select {
+  background: rgba(212, 175, 55, 0.22);
+  border-color: var(--fts-gold);
+  color: var(--fts-gold);
+}
+
+.fts-token-btn.is-active-target {
+  background: linear-gradient(180deg, var(--fts-primary), var(--fts-primary-dark));
+  border-color: var(--fts-danger);
+  color: #ffffff;
+}
+
+.fts-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 36px 16px;
+  color: var(--fts-text-muted);
+  text-align: center;
+}
+
+.fts-empty-state i {
+  font-size: 28px;
+  opacity: 0.6;
+}

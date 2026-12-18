@@ -1,0 +1,164 @@
+{
+  "TABLET_SUPPORT": {
+    "Title": "Foundry Tablet Support",
+    "SceneControlToggle": "Toggle Tablet Mode",
+
+    "Settings": {
+      "ActivationMode": {
+        "Name": "Tablet Mode Activation",
+        "Hint": "Auto-Detect enables Tablet Mode only on touch-first tablets while staying off for desktop mouse/keyboard users. You can also force Enabled or Disabled per device, or toggle anytime from Token Controls.",
+        "Auto": "Auto-Detect Touch / Tablet (Default)",
+        "Always": "Always Enabled (This Device)",
+        "Off": "Disabled (This Device)"
+      },
+      "PerformanceBoost": {
+        "Name": "Low-End Tablet Performance Boost",
+        "Hint": "Reduces GPU and CPU load while Tablet Mode is active (caps FPS and WebGL resolution, strips heavy CSS blur effects, disables weather shaders, and lowers Foundry graphics settings). Original client settings are automatically restored when turned off.",
+        "Off": "Off (Use Normal Foundry Graphics)",
+        "Balanced": "Balanced (30 FPS, 1x Res, No Blur/Weather)",
+        "Aggressive": "Aggressive (20 FPS, 0.75x Res, Minimal FX)"
+      },
+      "InputMode": {
+        "Name": "Pointer & Canvas Navigation Mode",
+        "Hint": "Choose between the on-screen Virtual Trackpad, Direct Canvas Touch Gestures (pinch-zoom, 2-finger pan, long-press right-click), both together, or neither (dock controls only).",
+        "Both": "Both (Virtual Trackpad + Touch Gestures)",
+        "Trackpad": "Virtual Trackpad Only",
+        "Gestures": "Direct Canvas Touch Gestures Only",
+        "Off": "Off (Dock Controls Only)"
+      },
+      "TrackpadSensitivity": {
+        "Name": "Virtual Trackpad Sensitivity",
+        "Hint": "Adjusts how fast the virtual mouse cursor moves across the screen relative to finger movement."
+      },
+      "TrackpadPosition": {
+        "Name": "Virtual Trackpad Corner",
+        "Hint": "Select which bottom corner the Virtual Trackpad anchors to by default.",
+        "BottomRight": "Bottom Right",
+        "BottomLeft": "Bottom Left"
+      },
+      "TrackpadSize": {
+        "Name": "Virtual Trackpad Size",
+        "Hint": "Adjust the size of the touch pad surface.",
+        "Compact": "Compact",
+        "Medium": "Medium",
+        "Large": "Large"
+      },
+      "LongPressDuration": {
+        "Name": "Long-Press Right-Click Delay (ms)",
+        "Hint": "How long to hold one finger on the canvas to trigger a right-click when Direct Touch Gestures are active."
+      },
+      "AutoClampWindows": {
+        "Name": "Auto-Fit & Clamp Windows to Screen",
+        "Hint": "Automatically keeps character sheets, journals, and dialogs sized and positioned inside the tablet viewport so close buttons never go off-screen."
+      },
+      "AutoDismissResWarning": {
+        "Name": "Suppress Low-Resolution Warning",
+        "Hint": "Automatically dismisses Foundry's minimum screen resolution warning banner while Tablet Mode is active."
+      },
+      "AutoCollapseSidebar": {
+        "Name": "Auto-Collapse Sidebar in Fullscreen",
+        "Hint": "Automatically collapses the right sidebar when entering Fullscreen mode to maximize map viewing space."
+      },
+      "StickyAutoRelease": {
+        "Name": "Auto-Release Sticky Modifiers After Click",
+        "Hint": "Single-tapping Shift, Ctrl, or Alt arms it for the next click. Double-tap any modifier to lock it on until tapped again."
+      },
+      "TouchTargetBoost": {
+        "Name": "Enlarge Touch Targets",
+        "Hint": "Slightly increases button sizes on window headers, scene controls, and token HUDs while Tablet Mode is active."
+      }
+    },
+
+    "Dock": {
+      "Expand": "Open Tablet Controls",
+      "Collapse": "Collapse Tablet Controls",
+      "DragHandle": "Drag to reposition dock",
+      "Fullscreen": "Fullscreen",
+      "ExitFullscreen": "Exit Fullscreen",
+      "FitScene": "Fit Scene",
+      "FitParty": "Fit Party",
+      "ZoomIn": "Zoom In",
+      "ZoomOut": "Zoom Out",
+      "PartyMenu": "PCs & Targets",
+      "Trackpad": "Trackpad",
+      "Declutter": "Declutter UI",
+      "More": "Tools & Keys",
+      "Settings": "Tablet Settings",
+      "Esc": "Esc",
+      "Ruler": "Ruler",
+      "Ping": "Ping Map",
+      "RotateCCW": "Rotate Left",
+      "RotateCW": "Rotate Right",
+      "TokenHUD": "Token HUD",
+      "FitWindows": "Fit Windows",
+      "Pause": "Pause / Resume",
+      "EndTurn": "End Turn",
+      "PanMode": "1-Finger Pan",
+      "PerfBoost": "Perf Boost",
+      "PerfOff": "Perf: Off",
+      "PerfBalanced": "Perf: 30 FPS",
+      "PerfAggressive": "Perf: Max"
+    },
+
+    "Modifiers": {
+      "Shift": "Shift",
+      "Ctrl": "Ctrl",
+      "Alt": "Alt",
+      "ShiftHint": "Tap to arm Shift for next click, double-tap to lock",
+      "CtrlHint": "Tap to arm Ctrl for next click, double-tap to lock",
+      "AltHint": "Tap to arm Alt for next click, double-tap to lock"
+    },
+
+    "Trackpad": {
+      "Title": "Mouse Pad",
+      "LeftClick": "L-Click",
+      "RightClick": "R-Click",
+      "DoubleClick": "2x",
+      "DragLock": "Drag",
+      "Close": "Hide Trackpad",
+      "SurfaceHint": "Drag to move cursor • Tap to click • 2-finger drag to scroll/zoom",
+      "CenterCursor": "Center Cursor"
+    },
+
+    "PartyMenu": {
+      "Title": "PCs & Targeting",
+      "TabParty": "PCs / Party",
+      "TabOthers": "Other Tokens",
+      "SelectAllPCs": "Select All PCs",
+      "TargetAllPCs": "Target All PCs",
+      "TargetAllEnemies": "Target Hostiles",
+      "ClearTargets": "Clear Targets",
+      "ReleaseAll": "Deselect All",
+      "MultiSelectMode": "Multi-Select",
+      "IncludeHidden": "Show Hidden",
+      "FitParty": "Frame Party",
+      "Select": "Select",
+      "Selected": "Selected",
+      "Target": "Target",
+      "Targeted": "Targeted",
+      "PanTo": "Center",
+      "OpenSheet": "Sheet",
+      "NoPCs": "No PC tokens found on the current scene.",
+      "NoOthers": "No other visible tokens on the current scene.",
+      "ControlledCount": "{count} selected",
+      "TargetedCount": "{count} targeted"
+    },
+
+    "Notifications": {
+      "TabletModeEnabled": "Tablet Mode enabled.",
+      "TabletModeDisabled": "Tablet Mode disabled.",
+      "NoScene": "No active scene loaded.",
+      "NoPCsFound": "No controllable PC tokens found on this scene.",
+      "NoTargetsFound": "No visible tokens found to target.",
+      "SelectedCount": "Selected {count} PC token(s).",
+      "TargetedCount": "Targeted {count} token(s).",
+      "ClearedTargets": "Cleared all targets.",
+      "PingPrompt": "Tap anywhere on the map to ping (tap Ping again to cancel).",
+      "NoTokenControlled": "Select a token first.",
+      "NotYourTurn": "It is not currently your turn in combat.",
+      "FullscreenUnavailable": "Fullscreen is not supported by this browser view.",
+      "WindowsFitted": "Clamped open windows to fit the screen.",
+      "PerfModeChanged": "Tablet Performance Boost: {mode}."
+    }
+  }
+}

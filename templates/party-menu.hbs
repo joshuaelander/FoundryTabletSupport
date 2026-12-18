@@ -1,0 +1,155 @@
+<div class="fts-party-container fts-ui">
+  <div class="fts-party-summary">
+    <span class="fts-summary-pill is-selected">
+      <i class="fa-solid fa-vector-square"></i>
+      {{controlledLabel}}
+    </span>
+    <span class="fts-summary-pill is-targeted">
+      <i class="fa-solid fa-crosshairs"></i>
+      {{targetedLabel}}
+    </span>
+    <div class="fts-summary-toggles">
+      <button type="button"
+              class="fts-toggle-chip {{#if multiSelect}}is-active{{/if}}"
+              data-action="toggleMultiSelect">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>{{localize "TABLET_SUPPORT.PartyMenu.MultiSelectMode"}}</span>
+      </button>
+      {{#if isGM}}
+      <button type="button"
+              class="fts-toggle-chip {{#if includeHidden}}is-active{{/if}}"
+              data-action="toggleHidden">
+        <i class="fa-solid fa-eye-slash"></i>
+        <span>{{localize "TABLET_SUPPORT.PartyMenu.IncludeHidden"}}</span>
+      </button>
+      {{/if}}
+    </div>
+  </div>
+
+  <div class="fts-bulk-actions">
+    <button type="button" class="fts-bulk-btn is-primary" data-action="selectAllPCs">
+      <i class="fa-solid fa-users"></i>
+      <span>{{localize "TABLET_SUPPORT.PartyMenu.SelectAllPCs"}}</span>
+    </button>
+    <button type="button" class="fts-bulk-btn is-target" data-action="targetAllPCs">
+      <i class="fa-solid fa-bullseye"></i>
+      <span>{{localize "TABLET_SUPPORT.PartyMenu.TargetAllPCs"}}</span>
+    </button>
+    <button type="button" class="fts-bulk-btn is-hostile" data-action="targetAllHostiles">
+      <i class="fa-solid fa-skull-crossbones"></i>
+      <span>{{localize "TABLET_SUPPORT.PartyMenu.TargetAllEnemies"}}</span>
+    </button>
+    <button type="button" class="fts-bulk-btn" data-action="fitParty">
+      <i class="fa-solid fa-expand"></i>
+      <span>{{localize "TABLET_SUPPORT.PartyMenu.FitParty"}}</span>
+    </button>
+    <button type="button" class="fts-bulk-btn" data-action="clearTargets">
+      <i class="fa-solid fa-ban"></i>
+      <span>{{localize "TABLET_SUPPORT.PartyMenu.ClearTargets"}}</span>
+    </button>
+    <button type="button" class="fts-bulk-btn" data-action="releaseAll">
+      <i class="fa-regular fa-square"></i>
+      <span>{{localize "TABLET_SUPPORT.PartyMenu.ReleaseAll"}}</span>
+    </button>
+  </div>
+
+  <nav class="fts-party-tabs" role="tablist">
+    <button type="button"
+            role="tab"
+            class="fts-tab-btn {{#if isPartyTab}}is-active{{/if}}"
+            data-action="switchTab"
+            data-tab="party">
+      <i class="fa-solid fa-shield-halved"></i>
+      <span>{{localize "TABLET_SUPPORT.PartyMenu.TabParty"}}</span>
+      <span class="fts-tab-badge">{{pcCount}}</span>
+    </button>
+    <button type="button"
+            role="tab"
+            class="fts-tab-btn {{#if isOthersTab}}is-active{{/if}}"
+            data-action="switchTab"
+            data-tab="others">
+      <i class="fa-solid fa-dragon"></i>
+      <span>{{localize "TABLET_SUPPORT.PartyMenu.TabOthers"}}</span>
+      <span class="fts-tab-badge">{{otherCount}}</span>
+    </button>
+  </nav>
+
+  <div class="fts-token-list">
+    {{#if activeTokens.length}}
+      {{#each activeTokens as |tok|}}
+      <article class="fts-token-card {{#if tok.controlled}}is-controlled{{/if}} {{#if tok.targeted}}is-targeted{{/if}} {{#if tok.hidden}}is-hidden{{/if}}"
+               data-token-id="{{tok.id}}">
+        <div class="fts-token-row-top">
+          <div class="fts-token-avatar-wrap disposition-{{tok.dispositionClass}}">
+            <img class="fts-token-avatar" src="{{tok.img}}" alt="{{tok.name}}" loading="lazy" />
+            {{#if tok.targeted}}
+            <span class="fts-avatar-badge is-target" title="Targeted"><i class="fa-solid fa-crosshairs"></i></span>
+            {{/if}}
+          </div>
+          <div class="fts-token-info">
+            <div class="fts-token-name-line">
+              <span class="fts-token-name">{{tok.name}}</span>
+              {{#if tok.hidden}}
+              <span class="fts-tag is-hidden"><i class="fa-solid fa-eye-slash"></i></span>
+              {{/if}}
+              {{#if tok.inCombat}}
+              <span class="fts-tag is-combat"><i class="fa-solid fa-burst"></i></span>
+              {{/if}}
+            </div>
+            {{#if tok.hp}}
+            <div class="fts-hp-row">
+              <div class="fts-hp-bar">
+                <div class="fts-hp-fill" style="width: {{tok.hp.pct}}%;"></div>
+              </div>
+              <span class="fts-hp-text">{{tok.hp.value}}/{{tok.hp.max}}{{#if tok.hp.temp}} (+{{tok.hp.temp}}){{/if}}</span>
+            </div>
+            {{/if}}
+          </div>
+        </div>
+
+        <div class="fts-token-row-actions">
+          <button type="button"
+                  class="fts-token-btn {{#if tok.controlled}}is-active-select{{/if}}"
+                  data-action="selectToken"
+                  data-token-id="{{tok.id}}"
+                  {{#unless tok.canControl}}disabled{{/unless}}>
+            <i class="fa-solid fa-hand-pointer"></i>
+            <span>{{#if tok.controlled}}{{localize "TABLET_SUPPORT.PartyMenu.Selected"}}{{else}}{{localize "TABLET_SUPPORT.PartyMenu.Select"}}{{/if}}</span>
+          </button>
+
+          <button type="button"
+                  class="fts-token-btn {{#if tok.targeted}}is-active-target{{/if}}"
+                  data-action="targetToken"
+                  data-token-id="{{tok.id}}">
+            <i class="fa-solid fa-crosshairs"></i>
+            <span>{{#if tok.targeted}}{{localize "TABLET_SUPPORT.PartyMenu.Targeted"}}{{else}}{{localize "TABLET_SUPPORT.PartyMenu.Target"}}{{/if}}</span>
+          </button>
+
+          <button type="button"
+                  class="fts-token-btn fts-token-btn-icon"
+                  data-action="panToken"
+                  data-token-id="{{tok.id}}"
+                  title="{{localize 'TABLET_SUPPORT.PartyMenu.PanTo'}}">
+            <i class="fa-solid fa-location-crosshairs"></i>
+          </button>
+
+          {{#if tok.canOpenSheet}}
+          <button type="button"
+                  class="fts-token-btn fts-token-btn-icon"
+                  data-action="openSheet"
+                  data-token-id="{{tok.id}}"
+                  title="{{localize 'TABLET_SUPPORT.PartyMenu.OpenSheet'}}">
+            <i class="fa-solid fa-id-card"></i>
+          </button>
+          {{/if}}
+        </div>
+      </article>
+      {{/each}}
+    {{else}}
+      <div class="fts-empty-state">
+        <i class="fa-solid fa-users-slash"></i>
+        <p>{{emptyMessage}}</p>
+      </div>
+    {{/if}}
+  </div>
+</div>

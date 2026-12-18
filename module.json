@@ -1,0 +1,32 @@
+{
+  "id": "foundry-tablet-support",
+  "title": "Foundry Tablet Support",
+  "description": "Makes Foundry VTT v14 comfortable on tablets with a bottom-right virtual trackpad, direct touch gestures, zoom & fit-to-frame controls, fullscreen/declutter mode, sticky modifiers, window clamping, and a PC select/target menu. System-agnostic with built-in Pathfinder 2e enhancements.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Joshua Elander",
+      "url": "https://github.com/joshuaelander/FoundryTabletSupport"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/tablet-support.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://github.com/joshuaelander/FoundryTabletSupport",
+  "manifest": "https://raw.githubusercontent.com/joshuaelander/FoundryTabletSupport/main/module.json",
+  "download": "https://github.com/joshuaelander/FoundryTabletSupport/archive/refs/heads/main.zip"
+}
