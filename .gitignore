@@ -424,3 +424,5 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+/FOUNDRY_V14_PF2E_DEVELOPMENT_REFERENCE.md
+/FOUNDRY_V14_SUPPLEMENTARY_DEV_GUIDE.md
